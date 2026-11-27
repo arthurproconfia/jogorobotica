@@ -1,16 +1,16 @@
 {
-  "slug": "meu-jogo",
-  "title": "Nome do meu jogo",
-  "author": "Seu nome",
-  "authorClass": "Sua turma",
+  "slug": "corrida-dos-numeros",
+  "title": "Corrida dos Números",
+  "author": "Arthur",
+  "authorClass": "Ensino Fundamental 2",
   "discipline": "Matemática",
-  "grades": ["6º", "7º"],
-  "tags": ["palavra-chave", "outra-palavra"],
-  "description": "Uma frase curta que explica o que o jogo ensina.",
-  "instructions": "Como jogar, em uma ou duas frases.",
-  "duration": 5,
+  "grades": ["6º ano", "7º ano", "8º ano", "9º ano"],
+  "tags": ["matemática", "quatro operações", "cálculo mental", "lógica"],
+  "description": "Resolva contas das quatro operações rapidamente para fazer seu cubo pular os blocos geométricos e sobreviver às 10 fases.",
+  "instructions": "Clique em Começar Corrida. Digite o resultado da conta usando o teclado da tela ou do computador e aperte Pular (ou Enter) antes que o bloco atinja o cubo.",
+  "duration": "3 min",
   "version": "1.0.0",
   "entry": "index.html",
   "cover": "cover.svg",
-  "createdAt": "2026-11-02"
+  "createdAt": "2026-11-27"
 }

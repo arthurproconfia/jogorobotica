@@ -1,48 +1,75 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrida dos Números</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-jogo">
+    <!-- Cabeçalho com fase, vidas, pontos e botão de tema -->
+    <header class="barra-superior">
+      <div class="info-grupo">
+        <span class="etiqueta">Fase: <strong id="texto-fase">1/10</strong></span>
+        <span class="etiqueta">Vidas: <strong id="texto-vidas">3</strong></span>
+        <span class="etiqueta">Pontos: <strong id="texto-pontos">0</strong></span>
       </div>
-    </div>
+      <button id="botao-tema" class="botao-secundario" type="button" aria-label="Alternar tema claro e escuro">
+        Tema
+      </button>
+    </header>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Área visual da pista geométrica -->
+    <section class="pista-area" aria-label="Pista da corrida">
+      <div id="barra-tempo" class="barra-tempo"></div>
+      <div id="personagem" class="cubo-jogador" aria-hidden="true"></div>
+      <div id="obstaculo" class="bloco-obstaculo" aria-hidden="true">?</div>
+      <div class="chao-pista"></div>
+    </section>
+
+    <!-- Painel de conta, explicação e controles -->
+    <section class="painel-desafio">
+      <div id="caixa-conta" class="caixa-conta">
+        <p id="texto-instrucao" class="texto-apoio">Digite o resultado antes do cubo bater no bloco!</p>
+        <div id="expressao-conta" class="expressao">Pronto?</div>
+      </div>
+
+      <!-- Caixa de explicação curta após cada resposta -->
+      <div id="caixa-feedback" class="caixa-feedback oculto" role="status" aria-live="polite">
+        <p id="texto-feedback"></p>
+      </div>
+
+      <!-- Tela inicial e final -->
+      <div id="area-acao-principal" class="area-acao">
+        <button id="botao-iniciar" class="botao-principal" type="button">Começar Corrida</button>
+      </div>
+
+      <!-- Visor e teclado numérico para celular e computador -->
+      <div id="area-resposta" class="area-resposta oculto">
+        <div class="visor-resposta">
+          <span class="rotulo-visor">Sua resposta:</span>
+          <strong id="valor-digitado" class="numero-digitado">_</strong>
+        </div>
+
+        <div class="teclado-numerico" role="group" aria-label="Teclado numérico">
+          <button type="button" class="tecla" data-num="1">1</button>
+          <button type="button" class="tecla" data-num="2">2</button>
+          <button type="button" class="tecla" data-num="3">3</button>
+          <button type="button" class="tecla" data-num="4">4</button>
+          <button type="button" class="tecla" data-num="5">5</button>
+          <button type="button" class="tecla" data-num="6">6</button>
+          <button type="button" class="tecla" data-num="7">7</button>
+          <button type="button" class="tecla" data-num="8">8</button>
+          <button type="button" class="tecla" data-num="9">9</button>
+          <button type="button" class="tecla tecla-limpar" id="botao-apagar" aria-label="Apagar número">⌫</button>
+          <button type="button" class="tecla" data-num="0">0</button>
+          <button type="button" class="tecla tecla-pular" id="botao-pular">Pular!</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>

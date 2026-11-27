@@ -1,259 +1,310 @@
+/* Variáveis de cores para o tema claro (padrão) */
 :root {
-  --bg: #f1f5f9;
-  --panel: #ffffff;
-  --panel-2: #f8fafc;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --brand: #2563eb;
-  --brand-ink: #ffffff;
-  --accent: #f59e0b;
-  --correct: #16a34a;
-  --shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+  --cor-fundo: #f0f4f8;
+  --cor-cartao: #ffffff;
+  --cor-texto: #1e293b;
+  --cor-texto-suave: #475569;
+  --cor-borda: #cbd5e1;
+  --cor-primaria: #2563eb;
+  --cor-primaria-hover: #1d4ed8;
+  --cor-cubo: #0ea5e9;
+  --cor-bloco: #f97316;
+  --cor-chao: #334155;
+  --cor-pista: #e2e8f0;
+  --cor-acerto-fundo: #dcfce7;
+  --cor-acerto-texto: #166534;
+  --cor-erro-fundo: #fee2e2;
+  --cor-erro-texto: #991b1b;
+  --cor-tecla: #f8fafc;
 }
 
-[data-theme="dark"] {
-  --bg: #0b1120;
-  --panel: #111827;
-  --panel-2: #0f172a;
-  --ink: #f8fafc;
-  --muted: #94a3b8;
-  --line: #1f2937;
-  --brand: #3b82f6;
-  --brand-ink: #ffffff;
-  --accent: #fbbf24;
-  --correct: #22c55e;
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+/* Variáveis de cores para o tema escuro */
+body.tema-escuro {
+  --cor-fundo: #0f172a;
+  --cor-cartao: #1e293b;
+  --cor-texto: #f8fafc;
+  --cor-texto-suave: #cbd5e1;
+  --cor-borda: #334155;
+  --cor-primaria: #3b82f6;
+  --cor-primaria-hover: #60a5fa;
+  --cor-cubo: #38bdf8;
+  --cor-bloco: #fb923c;
+  --cor-chao: #475569;
+  --cor-pista: #020617;
+  --cor-acerto-fundo: #14532d;
+  --cor-acerto-texto: #bbf7d0;
+  --cor-erro-fundo: #7f1d1d;
+  --cor-erro-texto: #fecaca;
+  --cor-tecla: #0f172a;
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.app {
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: clamp(14px, 3vw, 26px);
-}
-
-.top {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  justify-content: center;
+  padding: 12px;
+  line-height: 1.4;
 }
 
-.kicker {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-h1 {
-  margin: 4px 0 0;
-  font-size: clamp(22px, 4.6vw, 30px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.btn {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.btn:hover {
-  border-color: var(--brand);
-}
-
-.btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink);
-}
-
-.btn.full {
+.container-jogo {
   width: 100%;
-  margin-top: 16px;
-}
-
-.hud {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.pill {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 6px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.pill strong {
-  color: var(--ink);
-}
-
-.board {
-  position: relative;
-  height: min(58vh, 420px);
-  min-height: 300px;
-  overflow: hidden;
-  border: 1px solid var(--line);
+  max-width: 560px;
+  background-color: var(--cor-cartao);
+  border: 2px solid var(--cor-borda);
   border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.start-hint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+/* Barra superior */
+.barra-superior {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.target {
-  position: absolute;
-  width: 64px;
-  height: 64px;
-  border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #ffffff 0 18%, var(--accent) 19% 40%, #ffffff 41% 52%, var(--brand) 53% 100%);
-  box-shadow: 0 6px 16px rgb(37 99 235 / 0.35);
+.info-grupo {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.etiqueta {
+  background-color: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.botao-secundario {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--cor-borda);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-weight: bold;
   cursor: pointer;
-  animation: pop 0.18s ease;
 }
 
-.target:active {
-  transform: scale(0.94);
+/* Área da pista geométrica */
+.pista-area {
+  position: relative;
+  height: 150px;
+  background-color: var(--cor-pista);
+  border: 2px solid var(--cor-borda);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+.barra-tempo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 8px;
+  width: 100%;
+  background-color: var(--cor-primaria);
 }
 
-.bottom {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
+.chao-pista {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  background-color: var(--cor-chao);
+}
+
+/* Personagem quadrado (cubo) */
+.cubo-jogador {
+  position: absolute;
+  bottom: 24px;
+  left: 40px;
+  width: 40px;
+  height: 40px;
+  background-color: var(--cor-cubo);
+  border: 3px solid var(--cor-texto);
+  border-radius: 6px;
+  transition: transform 0.35s ease;
+}
+
+/* Animação do pulo por cima do bloco */
+.cubo-jogador.pulando {
+  transform: translate(110px, -68px) rotate(180deg);
+}
+
+/* Animação de batida */
+.cubo-jogador.bateu {
+  background-color: #ef4444;
+  transform: translateX(65px);
+}
+
+/* Bloco obstáculo */
+.bloco-obstaculo {
+  position: absolute;
+  bottom: 24px;
+  right: 30px;
+  width: 46px;
+  height: 46px;
+  background-color: var(--cor-bloco);
+  border: 3px solid var(--cor-texto);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: #ffffff;
+}
+
+/* Painel de conta e feedback */
+.painel-desafio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.caixa-conta {
+  text-align: center;
+  padding: 12px;
+  background-color: var(--cor-fundo);
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
+}
+
+.texto-apoio {
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+  margin-bottom: 4px;
+}
+
+.expressao {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.caixa-feedback {
+  padding: 12px;
+  border-radius: 10px;
+  font-weight: 600;
   text-align: center;
 }
 
-code {
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+.caixa-feedback.acerto {
+  background-color: var(--cor-acerto-fundo);
+  color: var(--cor-acerto-texto);
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
+.caixa-feedback.erro {
+  background-color: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.area-acao {
+  display: flex;
+  justify-content: center;
+}
+
+.botao-principal {
+  min-height: 48px;
+  width: 100%;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: var(--cor-primaria);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.botao-principal:hover {
+  background-color: var(--cor-primaria-hover);
+}
+
+/* Visor e teclado numérico */
+.area-resposta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.visor-resposta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background-color: var(--cor-fundo);
+  border: 2px solid var(--cor-primaria);
+  border-radius: 10px;
+}
+
+.rotulo-visor {
+  font-size: 0.95rem;
+  color: var(--cor-texto-suave);
+}
+
+.numero-digitado {
+  font-size: 1.5rem;
+  min-width: 60px;
+  text-align: right;
+}
+
+.teclado-numerico {
   display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgb(2 6 23 / 0.55);
-  backdrop-filter: blur(6px);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
-.overlay[hidden] {
-  display: none;
+.tecla {
+  min-height: 48px;
+  font-size: 1.25rem;
+  font-weight: bold;
+  border: 2px solid var(--cor-borda);
+  border-radius: 10px;
+  background-color: var(--cor-tecla);
+  color: var(--cor-texto);
+  cursor: pointer;
 }
 
-.modal {
-  width: min(360px, 100%);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px;
-  text-align: center;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+.tecla:active {
+  transform: scale(0.97);
 }
 
-.modal-icon {
-  font-size: 40px;
+.tecla-limpar {
+  background-color: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
 }
 
-.modal h2 {
-  margin: 8px 0 0;
-  font-size: 22px;
+.tecla-pular {
+  background-color: var(--cor-primaria);
+  color: #ffffff;
+  border-color: var(--cor-primaria);
 }
 
-.modal p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+.oculto {
+  display: none !important;
 }
 
-@media (min-width: 700px) {
-  html.is-fullscreen .app,
-  html.is-standalone .app {
-    width: min(1000px, 100%);
-  }
-
-  html.is-fullscreen .board,
-  html.is-standalone .board {
-    height: min(68vh, 560px);
-  }
-}
-
+/* Respeita a preferência do aparelho por menos animações */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+  .cubo-jogador,
+  .tecla {
+    transition: none;
+    transform: none !important;
   }
 }

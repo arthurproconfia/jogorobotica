@@ -1,217 +1,223 @@
-/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
-(function () {
-  "use strict";
+// Configurações principais do jogo
+const TOTAL_FASES = 10;
+const VIDAS_INICIAIS = 3;
+const PONTOS_POR_ACERTO = 100;
 
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
+// Estado atual da partida
+let faseAtual = 1;
+let vidas = VIDAS_INICIAIS;
+let pontos = 0;
+let respostaCerta = 0;
+let textoExplicacao = "";
+let entradaUsuario = "";
+let jogoAtivo = false;
+let bloqueadoParaAnimacao = false;
+let tempoInicioPartida = 0;
+let intervaloTempo = null;
+let tempoRestante = 0;
+let tempoMaximoFase = 8000;
+
+// Elementos da tela
+const textoFase = document.getElementById("texto-fase");
+const textoVidas = document.getElementById("texto-vidas");
+const textoPontos = document.getElementById("texto-pontos");
+const botaoTema = document.getElementById("botao-tema");
+const barraTempo = document.getElementById("barra-tempo");
+const personagem = document.getElementById("personagem");
+const obstaculo = document.getElementById("obstaculo");
+const textoInstrucao = document.getElementById("texto-instrucao");
+const expressaoConta = document.getElementById("expressao-conta");
+const caixaFeedback = document.getElementById("caixa-feedback");
+const textoFeedback = document.getElementById("texto-feedback");
+const areaAcaoPrincipal = document.getElementById("area-acao-principal");
+const botaoIniciar = document.getElementById("botao-iniciar");
+const areaResposta = document.getElementById("area-resposta");
+const valorDigitado = document.getElementById("valor-digitado");
+const botaoApagar = document.getElementById("botao-apagar");
+const botaoPular = document.getElementById("botao-pular");
+const teclasNumericas = document.querySelectorAll(".tecla[data-num]");
+
+// Função auxiliar para gerar número inteiro aleatório entre min e max
+function sortearNumero(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Gera uma conta das 4 operações com dificuldade crescente
+function gerarDesafio(fase) {
+  const operacoes = ["+", "-", "×", "÷"];
+  // Nas primeiras 4 fases, passamos por cada operação; depois misturamos todas
+  const operacao = fase <= 4 ? operacoes[fase - 1] : operacoes[sortearNumero(0, 3)];
+
+  let num1 = 0;
+  let num2 = 0;
+  let resultado = 0;
+  let explicacao = "";
+
+  if (operacao === "+") {
+    const limite = 10 + fase * 4;
+    num1 = sortearNumero(2, limite);
+    num2 = sortearNumero(2, limite);
+    resultado = num1 + num2;
+    explicacao = `Somando ${num1} com ${num2}, chegamos a ${resultado}.`;
+  } else if (operacao === "-") {
+    const limite = 12 + fase * 4;
+    num2 = sortearNumero(2, Math.floor(limite / 2));
+    resultado = sortearNumero(1, limite);
+    num1 = num2 + resultado; // Garante que o resultado nunca seja negativo
+    explicacao = `Tirando ${num2} de ${num1}, sobram ${resultado}.`;
+  } else if (operacao === "×") {
+    const maxFator = fase <= 5 ? 6 : 10;
+    num1 = sortearNumero(2, maxFator);
+    num2 = sortearNumero(2, 9);
+    resultado = num1 * num2;
+    explicacao = `${num1} vezes ${num2} é igual a ${resultado}.`;
+  } else {
+    // Divisão exata: criamos a multiplicação inversa para não dar número quebrado
+    const maxDivisor = fase <= 5 ? 6 : 9;
+    num2 = sortearNumero(2, maxDivisor);
+    resultado = sortearNumero(2, 9);
+    num1 = num2 * resultado;
+    explicacao = `${num1} dividido por ${num2} dá ${resultado}, pois ${num2} × ${resultado} = ${num1}.`;
+  }
+
+  return {
+    texto: `${num1} ${operacao} ${num2} = ?`,
+    resposta: resultado,
+    explicacao: explicacao
   };
+}
 
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
+// Atualiza o placar no topo
+function atualizarPlacar() {
+  textoFase.textContent = `${faseAtual}/${TOTAL_FASES}`;
+  textoVidas.textContent = vidas;
+  textoPontos.textContent = pontos;
+}
 
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
+// Atualiza o número que o jogador está digitando
+function atualizarVisor() {
+  valorDigitado.textContent = entradaUsuario === "" ? "_" : entradaUsuario;
+}
 
-  // 2. Avisa o portal que o jogo carregou.
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+// Mostra mensagem explicando o acerto ou o erro
+function mostrarFeedback(acertou, mensagem) {
+  caixaFeedback.classList.remove("oculto", "acerto", "erro");
+  caixaFeedback.classList.add(acertou ? "acerto" : "erro");
+  textoFeedback.textContent = mensagem;
+  enviarAlturaPortal();
+}
 
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
-  }
+// Inicia uma nova fase
+function prepararFase() {
+  bloqueadoParaAnimacao = false;
+  entradaUsuario = "";
+  atualizarVisor();
+  atualizarPlacar();
 
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
-  }
+  // Reseta posição do cubo e do bloco na pista
+  personagem.classList.remove("pulando", "bateu");
+  obstaculo.style.right = "25px";
+  obstaculo.textContent = "?";
 
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
+  // Gera a nova conta
+  const desafio = gerarDesafio(faseAtual);
+  respostaCerta = desafio.resposta;
+  textoExplicacao = desafio.explicacao;
+  expressaoConta.textContent = desafio.texto;
+
+  // O tempo diminui um pouco a cada fase (de 9s na fase 1 até 4,5s na fase 10)
+  tempoMaximoFase = Math.max(4500, 9500 - faseAtual * 500);
+  tempoRestante = tempoMaximoFase;
+  barraTempo.style.width = "100%";
+
+  clearInterval(intervaloTempo);
+  const passoMs = 50;
+
+  intervaloTempo = setInterval(() => {
+    if (!jogoAtivo || bloqueadoParaAnimacao) return;
+
+    tempoRestante -= passoMs;
+    const porcentagem = Math.max(0, (tempoRestante / tempoMaximoFase) * 100);
+    barraTempo.style.width = `${porcentagem}%`;
+
+    // Faz o bloco se aproximar do cubo conforme o tempo passa
+    const progresso = 1 - tempoRestante / tempoMaximoFase;
+    const posicaoBloco = 25 + progresso * 190;
+    obstaculo.style.right = `${posicaoBloco}px`;
+
+    // Se o tempo acabar, o cubo bate no bloco
+    if (tempoRestante <= 0) {
+      clearInterval(intervaloTempo);
+      processarErro("O tempo acabou!");
     }
+  }, passoMs);
+
+  enviarAlturaPortal();
+}
+
+// Chamada quando o jogador confirma uma resposta
+function verificarResposta() {
+  if (!jogoAtivo || bloqueadoParaAnimacao || entradaUsuario === "") return;
+
+  clearInterval(intervaloTempo);
+  const valorNumero = Number(entradaUsuario);
+
+  if (valorNumero === respostaCerta) {
+    processarAcerto();
+  } else {
+    processarErro(`Você digitou ${valorNumero}.`);
   }
+}
 
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
+// Lógica de acerto: cubo pula o bloco
+function processarAcerto() {
+  bloqueadoParaAnimacao = true;
+  pontos += PONTOS_POR_ACERTO;
+  atualizarPlacar();
 
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
+  personagem.classList.add("pulando");
+  obstaculo.textContent = respostaCerta;
+  mostrarFeedback(true, `Boa! Pulo perfeito! ${textoExplicacao}`);
 
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
-  }
-
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
-
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
-
-    if (state.round >= CONFIG.rounds) {
-      finish();
-      return;
+  setTimeout(() => {
+    if (faseAtual >= TOTAL_FASES) {
+      finalizarJogo(true);
+    } else {
+      faseAtual += 1;
+      caixaFeedback.classList.add("oculto");
+      prepararFase();
     }
+  }, 1600);
+}
 
-    spawnTarget();
-  }
+// Lógica de erro: cubo bate e perde 1 vida
+function processarErro(motivo) {
+  bloqueadoParaAnimacao = true;
+  vidas -= 1;
+  atualizarPlacar();
 
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
+  personagem.classList.add("bateu");
+  obstaculo.textContent = respostaCerta;
+  mostrarFeedback(false, `Bateu! ${motivo} ${textoExplicacao}`);
 
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
-
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
-      },
-      "*"
-    );
-  }
-
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
-
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-  }
-
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
+  setTimeout(() => {
+    if (vidas <= 0) {
+      finalizarJogo(false);
+    } else {
+      caixaFeedback.classList.add("oculto");
+      prepararFase();
     }
-  }
+  }, 2100);
+}
 
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
-    }
+// Começa ou reinicia o jogo
+function iniciarJogo() {
+  faseAtual = 1;
+  vidas = VIDAS_INICIAIS;
+  pontos = 0;
+  jogoAtivo = true;
+  tempoInicioPartida = Date.now();
 
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
-  var lastHeight = 0;
-
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
-    }
-  });
-
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
-    }
-  });
-
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
-
-  applyTheme(preferredTheme());
-
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
-  });
-
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
-
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
-})();
+  caixaFeedback.classList.add("oculto");
+  areaAcaoPrincipal.classList.add("oculto");
+  areaResposta.classList.remove("
