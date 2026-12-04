@@ -272,4 +272,73 @@ function digitarNumero(digito) {
   }
 }
 
-// Apaga o
+// Apaga o último dígito
+function apagarDigito() {
+  if (!jogoAtivo || bloqueadoParaAnimacao) return;
+  entradaUsuario = entradaUsuario.slice(0, -1);
+  atualizarVisor();
+}
+
+// Alterna entre tema claro e escuro
+function alternarTema(forcarTema) {
+  if (forcarTema === "dark") {
+    document.body.classList.add("tema-escuro");
+  } else if (forcarTema === "light") {
+    document.body.classList.remove("tema-escuro");
+  } else {
+    document.body.classList.toggle("tema-escuro");
+  }
+}
+
+// Eventos dos botões na tela
+botaoIniciar.addEventListener("click", iniciarJogo);
+botaoTema.addEventListener("click", () => alternarTema());
+botaoApagar.addEventListener("click", apagarDigito);
+botaoPular.addEventListener("click", verificarResposta);
+
+teclasNumericas.forEach((tecla) => {
+  tecla.addEventListener("click", () => {
+    digitarNumero(tecla.dataset.num);
+  });
+});
+
+// Permite jogar também usando o teclado físico do computador
+document.addEventListener("keydown", (evento) => {
+  if (!jogoAtivo || bloqueadoParaAnimacao) return;
+
+  if (evento.key >= "0" && evento.key <= "9") {
+    digitarNumero(evento.key);
+  } else if (evento.key === "Backspace") {
+    apagarDigito();
+  } else if (evento.key === "Enter") {
+    verificarResposta();
+  }
+});
+
+// Comunicação obrigatória com o portal da escola
+function enviarAlturaPortal() {
+  const altura = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
+}
+
+window.addEventListener("message", (evento) => {
+  const dados = evento.data;
+  if (!dados || typeof dados !== "object") return;
+
+  if (dados.type === "vrgame:theme" && dados.theme) {
+    alternarTema(dados.theme);
+  } else if (dados.type === "vrgame:fullscreen") {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+});
+
+window.addEventListener("resize", enviarAlturaPortal);
+
+window.addEventListener("load", () => {
+  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+  enviarAlturaPortal();
+});
